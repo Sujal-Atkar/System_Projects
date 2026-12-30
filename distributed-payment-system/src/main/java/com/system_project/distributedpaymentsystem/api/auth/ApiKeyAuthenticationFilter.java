@@ -11,6 +11,7 @@ import com.system_project.distributedpaymentsystem.domain.entity.ApiCredential;
 import com.system_project.distributedpaymentsystem.exception.ForbiddenAccessException;
 import com.system_project.distributedpaymentsystem.exception.InvalidApiKeyException;
 import com.system_project.distributedpaymentsystem.service.auth.ApiCredentialService;
+// import com.system_project.distributedpaymentsystem.util.AuthenticatedMerchantContext;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -54,7 +55,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         try {
             ApiCredential credential = apiCredentialService.authenticate(apiKey, apiSecret);
             UUID authenticatedMerchantId = credential.getMerchant().getMerchantId();
-            request.setAttribute("authenticatedMerchantId", authenticatedMerchantId);
+            AuthenticatedMerchantContext.setAuthenticatedMerchantId(request, authenticatedMerchantId);
             String clientMerchantIdHeader = request.getHeader(HEADER_MERCHANT_ID);
             if (clientMerchantIdHeader != null && !clientMerchantIdHeader.isBlank()) {
                 UUID clientMerchantId = UUID.fromString(clientMerchantIdHeader);
