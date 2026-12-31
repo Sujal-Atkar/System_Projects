@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import com.system_project.distributedpaymentsystem.domain.entity.PaymentType;
 
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -14,6 +15,7 @@ public class CreatePaymentRequest {
 
     @NotNull(message = "amount is required")
     @Positive(message = "amount must be greater than zero")
+    @Digits(integer = 10, fraction = 2, message = "amount must have at most 10 integer digits and 2 decimal places")
     private BigDecimal amount;
 
     @NotBlank(message = "currency is required")

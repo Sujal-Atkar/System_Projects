@@ -67,11 +67,16 @@ public class PaymentService {
 
     @Transactional
     public CreatePaymentResponse createPayment(UUID merchantId, CreatePaymentRequest request) {
-        return createPayment(merchantId, request, UUID.randomUUID().toString());
+        return createPaymentResult(merchantId, request, UUID.randomUUID().toString()).response();
     }
 
     @Transactional
     public CreatePaymentResponse createPayment(UUID merchantId, CreatePaymentRequest request, String idempotencyKey) {
+        return createPaymentResult(merchantId, request, idempotencyKey).response();
+    }
+
+    @Transactional
+    public CreatePaymentResult createPaymentResult(UUID merchantId, CreatePaymentRequest request, String idempotencyKey) {
         Merchant merchant = merchantRepository.findById(merchantId)
                 .orElseThrow(() -> new MerchantNotFoundException(merchantId));
 
@@ -88,7 +93,7 @@ public class PaymentService {
                 Payment existingPayment = paymentRepository.findByMerchant_MerchantIdAndIdempotencyKey(merchantId, normalizedKey)
                         .orElse(null);
                 if (existingPayment != null) {
-                    return toCreatePaymentResponse(existingPayment);
+                    return new CreatePaymentResult(toCreatePaymentResponse(existingPayment), false);
                 }
             }
             throw new DuplicateIdempotencyKeyException(merchantId, normalizedKey);
@@ -186,7 +191,7 @@ public class PaymentService {
         idempotencyService.complete(merchantId, normalizedKey, savedPayment, requestFingerprint,
                 providerResult.isSuccess() ? 200 : providerResult.isTimeout() ? 202 : 500, responsePayload);
 
-        return toCreatePaymentResponse(savedPayment);
+        return new CreatePaymentResult(toCreatePaymentResponse(savedPayment), true);
     }
 
     private void persistPaymentLifecycleOutboxEvent(Payment payment, PaymentStatus paymentStatus) {
